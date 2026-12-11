@@ -4,7 +4,7 @@ let db,api,member=null,identity=null,edit=null,draftId=null,ownOffset=0,boardOff
 const status=m=>{$("notice").textContent=m};
 const read=({data,error})=>{if(error)throw Error(error.message);return data};
 function el(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e}
-function resetEditor(){edit=null;draftId=null;$("jobForm").reset();$("editorTitle").textContent="Create a job draft";$("save").textContent="Save draft";}
+function resetEditor(){edit=null;draftId=null;HTMLFormElement.prototype.reset.call($("jobForm"));$("editorTitle").textContent="Create a job draft";$("save").textContent="Save draft";}
 function clearPrivate(){epoch++;member=null;identity=null;resetEditor();$("own").replaceChildren();$("board").replaceChildren();$("customer").hidden=true;$("contractor").hidden=true;$("signout").hidden=true;}
 function fill(id,values,all){const select=$(id),old=select.value;select.replaceChildren();if(all)select.add(new Option("All",""));for(const [value,label] of values)select.add(new Option(label,value));if([...select.options].some(o=>o.value===old))select.value=old;}
 async function catalog(){const [c,t]=await Promise.all([db.from("trade_categories").select("slug,label").order("label"),db.from("service_towns").select("name").order("name")]);categories=new Map([["everyday-help","Small jobs & everyday help"],...read(c).map(r=>[r.slug,r.slug==="snow"?"Driveway plowing & snow removal":r.label])]);const towns=read(t).map(r=>[r.name,r.name]);fill("category",categories,false);fill("filterCategory",categories,true);fill("town",towns,false);fill("filterTown",towns,true);}
